@@ -52,7 +52,7 @@ query_embedding = model.encode(query).tolist()
 # 9. Search ChromaDB
 results = collection.query(
     query_embeddings=[query_embedding],
-    n_results=1
+    n_results=2 
 )
 
 # 10. Display results

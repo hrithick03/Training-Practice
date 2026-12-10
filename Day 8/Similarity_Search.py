@@ -1,8 +1,8 @@
 from sklearn.metrics.pairwise import cosine_similarity
 import ollama
 
-text1 = "i like playing cricket"
-text2 = "i like playing baseball and cricket"
+text1 = "you are correct"
+text2 = "you are not wrong"
 
 emb1 = ollama.embed(
     model='nomic-embed-text',
