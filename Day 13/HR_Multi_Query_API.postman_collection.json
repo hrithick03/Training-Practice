@@ -1,0 +1,116 @@
+{
+  "info": {
+    "name": "HR Policy Multi-Query Retriever API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection for testing POST /upload, POST /multi-query, and GET /retrieval-history"
+  },
+  "item": [
+    {
+      "name": "1. Upload HR Policy PDF",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "hr_leave_policy.pdf"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/upload",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["upload"]
+        }
+      }
+    },
+    {
+      "name": "2. Multi-Query Search (Leave Policy)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"What is the leave policy?\"\n}"
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/multi-query",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["multi-query"]
+        }
+      }
+    },
+    {
+      "name": "3. Multi-Query Search (How many leaves)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"How many leaves can employees take?\"\n}"
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/multi-query",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["multi-query"]
+        }
+      }
+    },
+    {
+      "name": "4. Multi-Query Search (Annual leave entitlement)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"Explain annual leave entitlement.\"\n}"
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/multi-query",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["multi-query"]
+        }
+      }
+    },
+    {
+      "name": "5. Get Retrieval History",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:8000/retrieval-history",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["retrieval-history"]
+        }
+      }
+    }
+  ]
+}
