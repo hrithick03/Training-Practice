@@ -64,6 +64,45 @@
           "path": ["weather", "UnknownCity"]
         }
       }
+    },
+    {
+      "name": "Ask Weather Assistant (Llama 3.2 Tool Calling)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response has answer and tool_logs', function () {",
+              "  var jsonData = pm.response.json();",
+              "  pm.expect(jsonData).to.have.property('answer');",
+              "  pm.expect(jsonData).to.have.property('tool_logs');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"What is the weather in Bangalore?\"\n}"
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/ask",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["ask"]
+        }
+      }
     }
   ]
 }
