@@ -1,0 +1,69 @@
+{
+  "info": {
+    "name": "Weather Information API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection for testing GET /weather/{city}"
+  },
+  "item": [
+    {
+      "name": "Get Weather - Valid City (Bangalore)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response has temperature, humidity, condition', function () {",
+              "  var jsonData = pm.response.json();",
+              "  pm.expect(jsonData).to.have.property('temperature');",
+              "  pm.expect(jsonData).to.have.property('humidity');",
+              "  pm.expect(jsonData).to.have.property('condition');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:8000/weather/Bangalore",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["weather", "Bangalore"]
+        }
+      }
+    },
+    {
+      "name": "Get Weather - Invalid City (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404 for invalid city', function () { pm.response.to.have.status(404); });",
+              "pm.test('Response has detail message', function () {",
+              "  var jsonData = pm.response.json();",
+              "  pm.expect(jsonData).to.have.property('detail');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:8000/weather/UnknownCity",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["weather", "UnknownCity"]
+        }
+      }
+    }
+  ]
+}
