@@ -1,4 +1,5 @@
 import json
+import requests
 import uvicorn
 import ollama
 import gradio as gr
@@ -6,26 +7,11 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 
-# =====================================================
-# 1. SAMPLE STORED WEATHER DATA
-# =====================================================
-
-WEATHER_DATA = {
-    "bangalore": {"city": "Bangalore", "temperature": 24.5, "humidity": 68, "condition": "Partly Cloudy"},
-    "chennai": {"city": "Chennai", "temperature": 33.0, "humidity": 76, "condition": "Humid and Sunny"},
-    "mumbai": {"city": "Mumbai", "temperature": 30.2, "humidity": 82, "condition": "Light Rain"},
-    "delhi": {"city": "Delhi", "temperature": 27.8, "humidity": 52, "condition": "Clear Sky"},
-    "hyderabad": {"city": "Hyderabad", "temperature": 29.0, "humidity": 60, "condition": "Mostly Sunny"},
-    "london": {"city": "London", "temperature": 14.0, "humidity": 79, "condition": "Overcast"},
-    "tokyo": {"city": "Tokyo", "temperature": 19.5, "humidity": 64, "condition": "Clear"},
-    "new york": {"city": "New York", "temperature": 16.8, "humidity": 58, "condition": "Windy"},
-}
-
 LLM_MODEL = "llama3.2:latest"
 
 
 # =====================================================
-# 2. PYDANTIC MODELS
+# 1. PYDANTIC MODELS
 # =====================================================
 
 class WeatherResponse(BaseModel):
@@ -40,12 +26,44 @@ class AskRequest(BaseModel):
 
 
 # =====================================================
+# 2. LIVE WEATHER HELPER (wttr.in)
+# =====================================================
+
+def weather(city: str) -> WeatherResponse:
+    city_clean = city.strip()
+    if not city_clean:
+        raise HTTPException(status_code=400, detail="City name cannot be empty.")
+
+    try:
+        url = f"https://wttr.in/{city_clean}?format=j1"
+        resp = requests.get(url, timeout=10)
+    except requests.RequestException as e:
+        raise HTTPException(status_code=503, detail=f"Weather service unavailable: {e}")
+
+    if resp.status_code >= 400:
+        raise HTTPException(status_code=404, detail=f"City '{city}' not found.")
+
+    try:
+        data = resp.json()
+        current = data["current_condition"][0]
+        area = data.get("nearest_area", [{}])[0].get("areaName", [{}])[0].get("value", city_clean)
+        return WeatherResponse(
+            city=area,
+            temperature=float(current["temp_C"]),
+            humidity=int(current["humidity"]),
+            condition=current["weatherDesc"][0]["value"].strip(),
+        )
+    except (KeyError, IndexError, ValueError):
+        raise HTTPException(status_code=404, detail=f"City '{city}' not found.")
+
+
+# =====================================================
 # 3. FASTAPI APPLICATION & ENDPOINTS
 # =====================================================
 
 app = FastAPI(
     title="Weather Information API & AI Agent",
-    description="Retrieve weather information via FastAPI + Pydantic and Ollama llama3.2:latest tool calling.",
+    description="Retrieve live weather information via FastAPI + wttr.in + Pydantic and Ollama llama3.2:latest tool calling.",
     version="1.0.0",
 )
 
@@ -53,39 +71,27 @@ app = FastAPI(
 @app.get("/")
 def home():
     return {
-        "message": "Weather Information API is running",
+        "message": "Live Weather Information API is running",
         "llm_model": LLM_MODEL,
-        "available_cities": [info["city"] for info in WEATHER_DATA.values()],
         "endpoints": ["GET /weather/{city}", "POST /ask", "GET /gradio"],
     }
 
 
 @app.get("/weather/{city}", response_model=WeatherResponse)
 def get_weather(city: str):
-    key = city.strip().lower()
-    if key not in WEATHER_DATA:
-        raise HTTPException(
-            status_code=404,
-            detail=f"City '{city}' not found. Available cities: {', '.join(info['city'] for info in WEATHER_DATA.values())}",
-        )
-    return WeatherResponse(**WEATHER_DATA[key])
+    return weather(city)
 
 
 # =====================================================
 # 4. OLLAMA TOOL DEFINITIONS & EXECUTION
 # =====================================================
 
-def list_available_cities() -> list[str]:
-    """Return all cities available in the weather store."""
-    return [info["city"] for info in WEATHER_DATA.values()]
-
-
 tools = [
     {
         "type": "function",
         "function": {
             "name": "get_weather",
-            "description": "Get temperature, humidity, and weather condition for a city.",
+            "description": "Get live temperature, humidity, and weather condition for any city using wttr.in.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -94,32 +100,17 @@ tools = [
                 "required": ["city"],
             },
         },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "list_available_cities",
-            "description": "List all cities that have weather data available.",
-            "parameters": {
-                "type": "object",
-                "properties": {},
-                "required": [],
-            },
-        },
-    },
+    }
 ]
 
 
 def execute_tool(name: str, args: dict):
     if name == "get_weather":
         city = args.get("city", "")
-        key = city.strip().lower()
-        if key not in WEATHER_DATA:
-            return {"error": f"City '{city}' not found.", "available_cities": list_available_cities()}
-        return WeatherResponse(**WEATHER_DATA[key]).model_dump()
-
-    if name == "list_available_cities":
-        return {"available_cities": list_available_cities()}
+        try:
+            return weather(city).model_dump()
+        except HTTPException as he:
+            return {"error": he.detail}
 
     return {"error": f"Unknown tool: {name}"}
 
@@ -130,8 +121,7 @@ def run_weather_agent(question: str):
             "role": "system",
             "content": (
                 "You are a helpful Weather Assistant. "
-                "Always use the get_weather tool to look up weather for any city mentioned, "
-                "or list_available_cities if asked which cities are supported. "
+                "Always use the get_weather tool to fetch live weather for any city mentioned. "
                 "Do not guess or invent weather data—use only the tool results."
             ),
         },
@@ -203,13 +193,13 @@ def gradio_ask_weather(question: str):
         return f"Error: {e}", "Check that Ollama is running with llama3.2:latest."
 
 
-with gr.Blocks(title="Weather Assistant (FastAPI + Llama 3.2 Tools)") as demo:
-    gr.Markdown("# Weather Assistant")
-    gr.Markdown("Ask natural-language weather questions powered by **Ollama `llama3.2:latest`** tool calling.")
+with gr.Blocks(title="Weather Assistant (FastAPI + Live wttr.in + Llama 3.2)") as demo:
+    gr.Markdown("# Live Weather Assistant")
+    gr.Markdown("Ask natural-language weather questions powered by **live `wttr.in`** and **Ollama `llama3.2:latest`** tool calling.")
 
     question_input = gr.Textbox(
         label="Ask about the weather",
-        placeholder="e.g., What is the weather in Bangalore and Mumbai?",
+        placeholder="e.g., What is the weather in Bangalore and Tokyo?",
     )
     ask_btn = gr.Button("Ask Weather Assistant", variant="primary")
     answer_output = gr.Textbox(label="Assistant Answer", lines=6)
