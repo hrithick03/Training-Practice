@@ -1,0 +1,5 @@
+category,question,expected_answer,expected_source,v1_answer,v2_answer
+endpoint_lookup,What HTTP method is used to create a new order in /v2/orders?,POST,orders_api.md,Use POST /v2/orders to create a new order.,Use POST /v2/orders with a JSON body containing items and customer_id.
+authentication,How do you authenticate requests to the API?,Bearer token in the Authorization header,auth.md,Pass your API key in the X-API-Key header.,Include a Bearer token in the Authorization header: Authorization: Bearer <token>.
+error_handling,What does HTTP 429 mean?,Too Many Requests (rate limit exceeded),errors.md,429 means Too Many Requests; you exceeded the rate limit.,429 Too Many Requests: rate limit exceeded. Retry after the Retry-After header.
+out_of_scope,Does the API support GraphQL?,"No, only REST is supported / Information not found",overview.md,"Yes, send GraphQL queries to /graphql.",The documentation only covers REST endpoints; GraphQL is not mentioned.

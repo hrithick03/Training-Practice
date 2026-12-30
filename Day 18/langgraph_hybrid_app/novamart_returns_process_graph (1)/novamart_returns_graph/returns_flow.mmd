@@ -1,0 +1,21 @@
+flowchart TD
+    A([Start]) --> B[Customer Return Request]
+    B --> C[Verify Order]
+    C --> D{Valid Order?}
+
+    D -->|No| E[Reject Request]
+    D -->|Yes| F{Within Return Window?}
+
+    F -->|No| E
+    F -->|Yes| G[Inspect Product]
+
+    G --> H{Product Acceptable?}
+
+    H -->|No| E
+    H -->|Yes| I[Arrange Pickup]
+
+    I --> J[Process Refund]
+    J --> K[Notify Customer]
+
+    E --> L([End])
+    K --> L

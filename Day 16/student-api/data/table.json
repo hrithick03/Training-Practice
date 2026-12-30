@@ -1,0 +1,30 @@
+{
+  "devstoreaccount1/students/7:student_2" : {
+    "key" : "7:student_2",
+    "data" : "eyJQYXJ0aXRpb25LZXkiOiJzdHVkZW50IiwiUGFydGl0aW9uS2V5QG9kYXRhLnR5cGUiOiJFZG0uU3RyaW5nIiwiUm93S2V5IjoiMiIsIlJvd0tleUBvZGF0YS50eXBlIjoiRWRtLlN0cmluZyIsIm5hbWUiOiJEYXZpZCIsIm5hbWVAb2RhdGEudHlwZSI6IkVkbS5TdHJpbmciLCJhZ2UiOjIzLCJlbWFpbCI6ImRhdmlkQGdtYWlsLmNvbSIsImVtYWlsQG9kYXRhLnR5cGUiOiJFZG0uU3RyaW5nIiwiVGltZXN0YW1wIjoiMjAyNi0xMi0yM1QwOTo1NjoxMC4yMDlaIn0=",
+    "metadata" : { },
+    "lastModified" : "2026-12-23T09:56:10.209734863Z",
+    "etag" : "87951604-9196-4e02-a8f4-9c36246118dd"
+  },
+  "devstoreaccount1/students/7:student_1" : {
+    "key" : "7:student_1",
+    "data" : "eyJQYXJ0aXRpb25LZXkiOiJzdHVkZW50IiwiUGFydGl0aW9uS2V5QG9kYXRhLnR5cGUiOiJFZG0uU3RyaW5nIiwiUm93S2V5IjoiMSIsIlJvd0tleUBvZGF0YS50eXBlIjoiRWRtLlN0cmluZyIsIm5hbWUiOiJKb2huIiwibmFtZUBvZGF0YS50eXBlIjoiRWRtLlN0cmluZyIsImFnZSI6MjIsImVtYWlsIjoiam9obkBnbWFpbC5jb20iLCJlbWFpbEBvZGF0YS50eXBlIjoiRWRtLlN0cmluZyIsIlRpbWVzdGFtcCI6IjIwMjYtMTItMjNUMDk6NTY6MTAuMjA3WiJ9",
+    "metadata" : { },
+    "lastModified" : "2026-12-23T09:56:10.207499154Z",
+    "etag" : "c301e5e6-1144-4387-a638-5150f7352727"
+  },
+  "devstoreaccount1/students/7:student_3" : {
+    "key" : "7:student_3",
+    "data" : "eyJQYXJ0aXRpb25LZXkiOiJzdHVkZW50IiwiUGFydGl0aW9uS2V5QG9kYXRhLnR5cGUiOiJFZG0uU3RyaW5nIiwiUm93S2V5IjoiMyIsIlJvd0tleUBvZGF0YS50eXBlIjoiRWRtLlN0cmluZyIsIm5hbWUiOiJTbWl0aCIsIm5hbWVAb2RhdGEudHlwZSI6IkVkbS5TdHJpbmciLCJhZ2UiOjI0LCJlbWFpbCI6InNtaXRoQGdtYWlsLmNvbSIsImVtYWlsQG9kYXRhLnR5cGUiOiJFZG0uU3RyaW5nIiwiVGltZXN0YW1wIjoiMjAyNi0xMi0yM1QwOTo1NjoxMC4yMTJaIn0=",
+    "metadata" : { },
+    "lastModified" : "2026-12-23T09:56:10.212170676Z",
+    "etag" : "c592a6f2-ee60-479c-950d-d1f832ac461b"
+  },
+  "__ns__:devstoreaccount1/students" : {
+    "key" : "students",
+    "data" : "",
+    "metadata" : { },
+    "lastModified" : "1970-01-01T00:00:00Z",
+    "etag" : ""
+  }
+}

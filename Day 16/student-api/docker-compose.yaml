@@ -1,0 +1,23 @@
+services:
+  student-api:
+    build: .
+    container_name: student-api
+    ports:
+      - "8000:8000"
+    environment:
+      - AZURE_STORAGE_CONNECTION_STRING=DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;TableEndpoint=http://floci-azure:4577/devstoreaccount1-table;
+    depends_on:
+      - floci-azure
+    restart: unless-stopped
+
+  floci-azure:
+    image: floci/floci-az:latest
+    container_name: floci-azure
+    ports:
+      - "4577:4577"
+    volumes:
+      - ./data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      FLOCI_AZ_SERVICES_CONTAINER_APPS_MOCKED: "false"
+      FLOCI_AZ_STORAGE_MODE: hybrid
